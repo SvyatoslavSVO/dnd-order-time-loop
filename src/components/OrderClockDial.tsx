@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Clock, RotateCcw, Settings2, Sunset } from "lucide-react";
 import type { GameTime } from "../types/campaign";
 import { clampGameTime, formatGameTime, getTimePhase } from "../lib/timeLoop";
+import { useContinuousClockAngles } from "../lib/useClockAngles";
 
 interface OrderClockDialProps {
   dayNumber: number;
@@ -49,8 +50,7 @@ export function OrderClockDial({
     setStartMinutes(String(dayStartTime.minutes).padStart(2, "0"));
   }, [dayStartTime.hours, dayStartTime.minutes]);
 
-  const minuteAngle = currentTime.minutes * 6;
-  const hourAngle = ((currentTime.hours % 12) + currentTime.minutes / 60) * 30;
+  const { hourAngle, minuteAngle } = useContinuousClockAngles(currentTime);
   const tensionRatio = deviations / maxDeviations;
   const isCritical = deviations >= maxDeviations - 1;
 

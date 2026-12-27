@@ -1,10 +1,19 @@
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { App } from "./App";
+import { PlayerClockHud } from "./components/PlayerClockHud";
+import {
+  FOUNDRY_MODULE_ID,
+  FOUNDRY_SETTING_KEY,
+  FOUNDRY_SHOW_GM_KEY,
+  FOUNDRY_SHOW_PLAYERS_KEY,
+  FOUNDRY_SOCKET_NAME,
+  dispatchLocalTimeLoop,
+  notifyFoundryState,
+  type TimeLoopBroadcastPayload
+} from "./lib/foundryBridge";
+import { parseCampaignImport } from "./lib/storage";
 import "./index.css";
-
-const MODULE_ID = "dnd-order-time-loop";
-const SETTING_KEY = "campaignState";
 
 interface FoundryGlobal {
   Hooks?: {
@@ -13,6 +22,10 @@ interface FoundryGlobal {
   };
   game?: {
     user?: { isGM?: boolean };
+    socket?: {
+      emit: (name: string, payload: unknown) => void;
+      on: (name: string, handler: (payload: unknown) => void) => void;
+    };
     settings?: {
       register: (moduleId: string, key: string, data: Record<string, unknown>) => void;
       get: (moduleId: string, key: string) => unknown;
@@ -34,13 +47,14 @@ interface FoundryGlobal {
   };
 }
 
-const g = globalThis as unknown as FoundryGlobal;
-
 interface FoundryAppInstance {
   render: (opts?: Record<string, unknown>) => void;
 }
 
+const g = globalThis as unknown as FoundryGlobal;
+
 let appWindowInstance: FoundryAppInstance | null = null;
+let hudRoot: Root | null = null;
 
 function createFoundryWindow(): FoundryAppInstance {
   const BaseApp = g.foundry?.applications?.api?.ApplicationV2;
@@ -107,24 +121,101 @@ export function openOrderLoopWindow(): void {
   instance.render({ force: true });
 }
 
+function shouldShowHud(): boolean {
+  const isGM = Boolean(g.game?.user?.isGM);
+  if (isGM) {
+    return Boolean(g.game?.settings?.get(FOUNDRY_MODULE_ID, FOUNDRY_SHOW_GM_KEY));
+  }
+  return Boolean(g.game?.settings?.get(FOUNDRY_MODULE_ID, FOUNDRY_SHOW_PLAYERS_KEY));
+}
+
+function renderPlayerHud(): void {
+  let host = document.getElementById("dnd-order-loop-hud-host");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "dnd-order-loop-hud-host";
+    host.className = "dnd-order-loop-root dnd-order-loop-hud-host";
+    document.body.appendChild(host);
+  }
+  if (!hudRoot) {
+    hudRoot = createRoot(host);
+  }
+
+  const isGM = Boolean(g.game?.user?.isGM);
+  hudRoot.render(
+    <StrictMode>
+      <PlayerClockHud
+        isGM={isGM}
+        visible={shouldShowHud()}
+        onOpenGmPanel={isGM ? openOrderLoopWindow : undefined}
+      />
+    </StrictMode>
+  );
+}
+
 if (g.Hooks) {
   g.Hooks.once("init", () => {
-    g.game?.settings?.register(MODULE_ID, SETTING_KEY, {
+    g.game?.settings?.register(FOUNDRY_MODULE_ID, FOUNDRY_SETTING_KEY, {
       name: "Campaign State",
       scope: "world",
       config: false,
       type: String,
-      default: ""
+      default: "",
+      onChange: (value: unknown) => {
+        if (typeof value !== "string" || !value.trim()) return;
+        try {
+          const parsed = parseCampaignImport(value);
+          notifyFoundryState(parsed);
+        } catch {
+          // Ignore malformed setting payload
+        }
+      }
+    });
+
+    g.game?.settings?.register(FOUNDRY_MODULE_ID, FOUNDRY_SHOW_PLAYERS_KEY, {
+      name: "Показывать часы игрокам",
+      hint: "Отображать компактные часы Порядка, номер цикла и индикатор отклонений поверх сцены у всех игроков.",
+      scope: "world",
+      config: true,
+      type: Boolean,
+      default: true,
+      onChange: () => renderPlayerHud()
+    });
+
+    g.game?.settings?.register(FOUNDRY_MODULE_ID, FOUNDRY_SHOW_GM_KEY, {
+      name: "Показывать мини-часы мастеру на сцене",
+      hint: "Отображать компактные часы сверху сцены на экране GM (клик по кнопке откроет полную панель).",
+      scope: "client",
+      config: true,
+      type: Boolean,
+      default: true,
+      onChange: () => renderPlayerHud()
     });
   });
 
   g.Hooks.once("ready", () => {
-    const mod = g.game?.modules?.get(MODULE_ID);
+    const mod = g.game?.modules?.get(FOUNDRY_MODULE_ID);
     if (mod) {
       mod.api = {
         open: openOrderLoopWindow
       };
     }
+
+    renderPlayerHud();
+
+    // Receive full-screen time loop animation events from the GM
+    g.game?.socket?.on(FOUNDRY_SOCKET_NAME, (raw: unknown) => {
+      if (!raw || typeof raw !== "object") return;
+      const payload = raw as Partial<TimeLoopBroadcastPayload>;
+      if (payload.action === "timeLoop" && typeof payload.newCycleNumber === "number" && payload.resetTime) {
+        dispatchLocalTimeLoop({
+          action: "timeLoop",
+          newCycleNumber: payload.newCycleNumber,
+          resetTime: payload.resetTime,
+          reason: payload.reason === "deviations_limit" ? "deviations_limit" : "manual_day_end"
+        });
+      }
+    });
   });
 
   // Add button to Journal Directory sidebar (works across Foundry v12, v13, v14)

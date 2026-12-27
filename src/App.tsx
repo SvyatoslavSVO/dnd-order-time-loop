@@ -14,6 +14,11 @@ import {
   parseCampaignImport,
   saveCampaignState
 } from "./lib/storage";
+import {
+  broadcastTimeLoop,
+  isInsideFoundry,
+  notifyFoundryState
+} from "./lib/foundryBridge";
 import { OrderClockDial } from "./components/OrderClockDial";
 import { DeviationMeter } from "./components/DeviationMeter";
 import { MasterNotesPanel } from "./components/MasterNotesPanel";
@@ -67,6 +72,7 @@ export function App() {
 
   useEffect(() => {
     if (!hydrated) return;
+    notifyFoundryState(state);
     saveCampaignState(state).then((mode) => {
       setStorageMode(mode);
     });
@@ -107,11 +113,19 @@ export function App() {
     });
 
     if (triggeredCycle !== null) {
-      setLoopAnimation({
-        visible: true,
-        newCycleNumber: triggeredCycle,
-        reason: "deviations_limit"
-      });
+      if (isInsideFoundry()) {
+        broadcastTimeLoop({
+          newCycleNumber: triggeredCycle,
+          resetTime: state.dayStartTime,
+          reason: "deviations_limit"
+        });
+      } else {
+        setLoopAnimation({
+          visible: true,
+          newCycleNumber: triggeredCycle,
+          reason: "deviations_limit"
+        });
+      }
     }
   };
 
@@ -123,11 +137,19 @@ export function App() {
       nextCycle = nextState.cycleNumber;
       return nextState;
     });
-    setLoopAnimation({
-      visible: true,
-      newCycleNumber: nextCycle,
-      reason: "manual_day_end"
-    });
+    if (isInsideFoundry()) {
+      broadcastTimeLoop({
+        newCycleNumber: nextCycle,
+        resetTime: state.dayStartTime,
+        reason: "manual_day_end"
+      });
+    } else {
+      setLoopAnimation({
+        visible: true,
+        newCycleNumber: nextCycle,
+        reason: "manual_day_end"
+      });
+    }
   };
 
   const handleEditCurrentLog = (

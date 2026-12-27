@@ -37,7 +37,7 @@ export function TimeLoopOverlay({
   return (
     <div
       onClick={onComplete}
-      className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-void-950/90 backdrop-blur-md"
+      className="pointer-events-auto fixed inset-0 z-[99999] flex cursor-pointer items-center justify-center bg-void-950/90 backdrop-blur-md"
       role="status"
       aria-live="assertive"
     >
