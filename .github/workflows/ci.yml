@@ -22,5 +22,8 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Production build
+      - name: Production web build
         run: npm run build
+
+      - name: Foundry VTT module build
+        run: npm run build:foundry

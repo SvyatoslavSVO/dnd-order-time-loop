@@ -6,6 +6,22 @@ const DB_VERSION = 1;
 const STORE_NAME = "campaign";
 const STATE_KEY = "active_state";
 const FALLBACK_LS_KEY = "dnd-order-time-loop:state:v1";
+const FOUNDRY_MODULE_ID = "dnd-order-time-loop";
+const FOUNDRY_SETTING_KEY = "campaignState";
+
+interface FoundrySettingsBridge {
+  game?: {
+    user?: { isGM?: boolean };
+    settings?: {
+      get: (moduleId: string, key: string) => unknown;
+      set: (moduleId: string, key: string, value: unknown) => Promise<unknown>;
+    };
+  };
+}
+
+function getFoundryGame() {
+  return (globalThis as unknown as FoundrySettingsBridge).game;
+}
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -70,6 +86,16 @@ function normalizeCampaignState(raw: unknown): CampaignState {
 
 export async function loadCampaignState(): Promise<CampaignState> {
   try {
+    const foundryGame = getFoundryGame();
+    const rawSetting = foundryGame?.settings?.get(FOUNDRY_MODULE_ID, FOUNDRY_SETTING_KEY);
+    if (typeof rawSetting === "string" && rawSetting.trim()) {
+      return normalizeCampaignState(JSON.parse(rawSetting));
+    }
+  } catch {
+    // Fallback to IndexedDB below
+  }
+
+  try {
     const db = await openDatabase();
     const loaded = await new Promise<unknown>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
@@ -98,6 +124,19 @@ export async function loadCampaignState(): Promise<CampaignState> {
 
 export async function saveCampaignState(state: CampaignState): Promise<"indexeddb" | "localstorage"> {
   const normalized = normalizeCampaignState(state);
+
+  try {
+    const foundryGame = getFoundryGame();
+    if (foundryGame?.user?.isGM && foundryGame.settings) {
+      await foundryGame.settings.set(
+        FOUNDRY_MODULE_ID,
+        FOUNDRY_SETTING_KEY,
+        JSON.stringify(normalized)
+      );
+    }
+  } catch {
+    // Continue saving locally to IndexedDB
+  }
 
   try {
     const db = await openDatabase();

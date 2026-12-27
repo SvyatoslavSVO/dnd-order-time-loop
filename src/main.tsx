@@ -5,6 +5,8 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <div className="dnd-order-loop-root min-h-screen">
+      <App />
+    </div>
   </StrictMode>
 );

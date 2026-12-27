@@ -2,33 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  body {
-    background-color: #050811;
-    background-image:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(30, 52, 99, 0.32), transparent 70%),
-      radial-gradient(circle at 15% 85%, rgba(201, 166, 83, 0.08), transparent 45%),
-      radial-gradient(circle at 85% 25%, rgba(168, 181, 201, 0.06), transparent 40%);
-    min-height: 100vh;
-  }
-
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #080d1a;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(201, 166, 83, 0.28);
-    border-radius: 4px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(201, 166, 83, 0.5);
-  }
+.dnd-order-loop-root,
+.dnd-order-loop-root *,
+.dnd-order-loop-root *::before,
+.dnd-order-loop-root *::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: rgba(201, 166, 83, 0.22);
 }
 
-.astral-panel {
+.dnd-order-loop-root {
+  background-color: #050811;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(30, 52, 99, 0.32), transparent 70%),
+    radial-gradient(circle at 15% 85%, rgba(201, 166, 83, 0.08), transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(168, 181, 201, 0.06), transparent 40%);
+  color: #f1f5f9;
+  font-family: "Inter", system-ui, sans-serif;
+  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dnd-order-loop-root h1,
+.dnd-order-loop-root h2,
+.dnd-order-loop-root h3,
+.dnd-order-loop-root h4,
+.dnd-order-loop-root p,
+.dnd-order-loop-root ul,
+.dnd-order-loop-root li {
+  margin: 0;
+  padding: 0;
+  border-bottom: none;
+}
+
+.dnd-order-loop-root ul {
+  list-style: none;
+}
+
+.dnd-order-loop-root button {
+  cursor: pointer;
+  background-color: transparent;
+  font-family: inherit;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  line-height: inherit;
+  box-shadow: none;
+}
+
+.dnd-order-loop-root input,
+.dnd-order-loop-root textarea {
+  font-family: inherit;
+  height: auto;
+}
+
+.dnd-order-loop-root ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.dnd-order-loop-root ::-webkit-scrollbar-track {
+  background: #080d1a;
+}
+.dnd-order-loop-root ::-webkit-scrollbar-thumb {
+  background: rgba(201, 166, 83, 0.28);
+  border-radius: 4px;
+}
+.dnd-order-loop-root ::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 166, 83, 0.5);
+}
+
+.dnd-order-loop-root .astral-panel {
   background: linear-gradient(165deg, rgba(14, 22, 41, 0.88) 0%, rgba(8, 13, 26, 0.94) 100%);
   border: 1px solid rgba(201, 166, 83, 0.22);
   box-shadow:
@@ -36,7 +83,23 @@
     inset 0 1px 0 rgba(229, 203, 133, 0.08);
 }
 
-.gold-divider {
+.dnd-order-loop-root .gold-divider {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(201, 166, 83, 0.45), transparent);
+}
+
+/* Foundry VTT ApplicationV2 window integration */
+.dnd-order-loop-window .window-content {
+  padding: 0;
+  overflow: hidden;
+  background: #050811;
+}
+
+.dnd-order-loop-open-btn {
+  margin-top: 4px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }

@@ -1,0 +1,28 @@
+{
+  "id": "dnd-order-time-loop",
+  "title": "Время и петля Порядка — Последний день Хаоса",
+  "description": "Интерактивный инструмент мастера D&D для управления игровым временем, счётчиком отклонений от Порядка (0–5), временными петлями и хроникой циклов.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "SvyatoslavSVO",
+      "url": "https://github.com/SvyatoslavSVO"
+    }
+  ],
+  "esmodules": [
+    "dist/foundry-module.js"
+  ],
+  "styles": [
+    "dist/foundry-module.css"
+  ],
+  "url": "https://github.com/SvyatoslavSVO/dnd-order-time-loop",
+  "manifest": "https://github.com/SvyatoslavSVO/dnd-order-time-loop/releases/latest/download/module.json",
+  "download": "https://github.com/SvyatoslavSVO/dnd-order-time-loop/releases/latest/download/module.zip",
+  "readme": "https://github.com/SvyatoslavSVO/dnd-order-time-loop/blob/main/README.md",
+  "bugs": "https://github.com/SvyatoslavSVO/dnd-order-time-loop/issues",
+  "license": "MIT"
+}
