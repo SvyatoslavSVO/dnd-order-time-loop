@@ -99,7 +99,7 @@ function createFoundryWindow(): FoundryAppInstance {
     }
   }
 
-  return new OrderTimeLoopApplication() as FoundryAppInstance;
+  return new OrderTimeLoopApplication() as unknown as FoundryAppInstance;
 }
 
 export function openOrderLoopWindow(): void {
