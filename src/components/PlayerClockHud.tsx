@@ -134,39 +134,44 @@ export function PlayerClockHud({ isGM, visible, onOpenGmPanel }: PlayerClockHudP
               {!collapsed && (
                 <div className="mt-1 flex items-center gap-3 text-[11px] text-order-silver">
                   <span>День {state.dayNumber}</span>
-                  <span className="inline-flex items-center gap-1 text-order-goldLight">
-                    <RotateCcw className="h-3 w-3 text-order-gold" />
-                    Цикл #{state.cycleNumber}
-                  </span>
 
-                  {/* Compact Deviation Seals */}
-                  <div
-                    className="flex items-center gap-1"
-                    title={`Отклонения от Порядка: ${state.deviations} из ${state.maxDeviations}`}
-                  >
-                    {Array.from({ length: state.maxDeviations }, (_, idx) => {
-                      const active = idx < state.deviations;
-                      return (
+                  {isGM && (
+                    <>
+                      <span className="inline-flex items-center gap-1 text-order-goldLight">
+                        <RotateCcw className="h-3 w-3 text-order-gold" />
+                        Цикл #{state.cycleNumber}
+                      </span>
+
+                      {/* Compact Deviation Seals (GM only) */}
+                      <div
+                        className="flex items-center gap-1"
+                        title={`Отклонения от Порядка: ${state.deviations} из ${state.maxDeviations}`}
+                      >
+                        {Array.from({ length: state.maxDeviations }, (_, idx) => {
+                          const active = idx < state.deviations;
+                          return (
+                            <span
+                              key={idx}
+                              className={`inline-block h-2 w-2 rounded-full transition-all ${
+                                active
+                                  ? isCritical
+                                    ? "bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.85)]"
+                                    : "bg-order-goldLight shadow-[0_0_6px_rgba(229,203,133,0.75)]"
+                                  : "bg-slate-700"
+                              }`}
+                            />
+                          );
+                        })}
                         <span
-                          key={idx}
-                          className={`inline-block h-2 w-2 rounded-full transition-all ${
-                            active
-                              ? isCritical
-                                ? "bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.85)]"
-                                : "bg-order-goldLight shadow-[0_0_6px_rgba(229,203,133,0.75)]"
-                              : "bg-slate-700"
+                          className={`ml-0.5 font-mono text-[10px] ${
+                            isCritical ? "text-rose-300" : "text-order-silver"
                           }`}
-                        />
-                      );
-                    })}
-                    <span
-                      className={`ml-0.5 font-mono text-[10px] ${
-                        isCritical ? "text-rose-300" : "text-order-silver"
-                      }`}
-                    >
-                      {state.deviations}/{state.maxDeviations}
-                    </span>
-                  </div>
+                        >
+                          {state.deviations}/{state.maxDeviations}
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -201,6 +206,7 @@ export function PlayerClockHud({ isGM, visible, onOpenGmPanel }: PlayerClockHudP
         newCycleNumber={overlay.newCycleNumber}
         resetTime={overlay.resetTime}
         reason={overlay.reason}
+        hideMeta={!isGM}
         onComplete={closeOverlay}
       />
     </>

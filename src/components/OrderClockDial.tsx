@@ -16,6 +16,7 @@ interface OrderClockDialProps {
   onSetDayStartTime: (time: GameTime) => void;
   onChangeDayNumber: (day: number) => void;
   onRequestEndDay: () => void;
+  onRequestResetCycles: () => void;
 }
 
 const RUNES = ["ᚠ", "ᚢ", "ᚦ", "ᚨ", "ᚱ", "ᚲ", "ᚷ", "ᚹ", "ᚺ", "ᚾ", "ᛁ", "ᛃ"];
@@ -32,7 +33,8 @@ export function OrderClockDial({
   onSetTime,
   onSetDayStartTime,
   onChangeDayNumber,
-  onRequestEndDay
+  onRequestEndDay,
+  onRequestResetCycles
 }: OrderClockDialProps) {
   const [manualHours, setManualHours] = useState(String(currentTime.hours).padStart(2, "0"));
   const [manualMinutes, setManualMinutes] = useState(String(currentTime.minutes).padStart(2, "0"));
@@ -101,6 +103,14 @@ export function OrderClockDial({
             <RotateCcw className="h-3.5 w-3.5 text-order-gold" />
             <span className="text-xs uppercase tracking-widest text-order-silver">Цикл</span>
             <span className="font-display text-xl font-bold text-order-goldLight">#{cycleNumber}</span>
+            <button
+              type="button"
+              onClick={onRequestResetCycles}
+              className="ml-1 rounded border border-slate-700/80 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-order-silver transition hover:border-order-crimson/60 hover:text-rose-200"
+              title="Сбросить счётчик циклов к #1"
+            >
+              Сброс
+            </button>
           </div>
         </div>
 

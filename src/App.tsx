@@ -24,6 +24,7 @@ import { DeviationMeter } from "./components/DeviationMeter";
 import { MasterNotesPanel } from "./components/MasterNotesPanel";
 import { CycleHistoryView } from "./components/CycleHistoryView";
 import { ConfirmDayEndModal } from "./components/ConfirmDayEndModal";
+import { ConfirmResetCyclesModal } from "./components/ConfirmResetCyclesModal";
 import { TimeLoopOverlay } from "./components/TimeLoopOverlay";
 
 type ActiveTab = "mechanism" | "history";
@@ -40,6 +41,7 @@ export function App() {
   const [storageMode, setStorageMode] = useState<"indexeddb" | "localstorage">("indexeddb");
   const [activeTab, setActiveTab] = useState<ActiveTab>("mechanism");
   const [confirmEndDayOpen, setConfirmEndDayOpen] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: "ok" | "error"; text: string } | null>(
     null
   );
@@ -150,6 +152,23 @@ export function App() {
         reason: "manual_day_end"
       });
     }
+  };
+
+  const handleConfirmResetCycles = (clearHistory: boolean) => {
+    setConfirmResetOpen(false);
+    setState((prev) => ({
+      ...prev,
+      cycleNumber: 1,
+      currentTime: { ...prev.dayStartTime },
+      deviations: 0,
+      currentLogs: [],
+      currentNotes: [],
+      history: clearHistory ? [] : prev.history
+    }));
+    showToast(
+      "ok",
+      clearHistory ? "Циклы и хроника сброшены к Циклу #1." : "Счётчик циклов сброшен к Циклу #1."
+    );
   };
 
   const handleEditCurrentLog = (
@@ -409,6 +428,7 @@ export function App() {
                   onSetDayStartTime={handleSetDayStartTime}
                   onChangeDayNumber={handleChangeDayNumber}
                   onRequestEndDay={() => setConfirmEndDayOpen(true)}
+                  onRequestResetCycles={() => setConfirmResetOpen(true)}
                 />
               </div>
               <div className="lg:col-span-6">
@@ -454,6 +474,14 @@ export function App() {
         notesCount={state.currentNotes.length}
         onCancel={() => setConfirmEndDayOpen(false)}
         onConfirm={handleConfirmEndDay}
+      />
+
+      <ConfirmResetCyclesModal
+        open={confirmResetOpen}
+        cycleNumber={state.cycleNumber}
+        historyCount={state.history.length}
+        onCancel={() => setConfirmResetOpen(false)}
+        onConfirm={handleConfirmResetCycles}
       />
 
       <TimeLoopOverlay

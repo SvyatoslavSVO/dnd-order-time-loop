@@ -7,6 +7,7 @@ interface TimeLoopOverlayProps {
   newCycleNumber: number;
   resetTime: GameTime;
   reason: LoopTriggerReason;
+  hideMeta?: boolean;
   onComplete: () => void;
 }
 
@@ -17,6 +18,7 @@ export function TimeLoopOverlay({
   newCycleNumber,
   resetTime,
   reason,
+  hideMeta = false,
   onComplete
 }: TimeLoopOverlayProps) {
   useEffect(() => {
@@ -29,8 +31,11 @@ export function TimeLoopOverlay({
 
   if (!visible) return null;
 
-  const subtitle =
-    reason === "deviations_limit"
+  const isLimitStyle = !hideMeta && reason === "deviations_limit";
+  const headline = hideMeta ? "Время обратилось вспять" : `Цикл #${newCycleNumber}`;
+  const subtitle = hideMeta
+    ? "Механизм Порядка возвращает мир к началу дня"
+    : reason === "deviations_limit"
       ? "Пять отклонений нарушили равновесие Мироздания"
       : "Игровой день завершён — Механизм Порядка отматывает нить";
 
@@ -58,7 +63,7 @@ export function TimeLoopOverlay({
             cy="130"
             r="92"
             fill="none"
-            stroke={reason === "deviations_limit" ? "rgba(214,85,99,0.75)" : "rgba(201,166,83,0.6)"}
+            stroke={isLimitStyle ? "rgba(214,85,99,0.75)" : "rgba(201,166,83,0.6)"}
             strokeWidth="2"
           />
           <polygon
@@ -102,7 +107,7 @@ export function TimeLoopOverlay({
             Петля Порядка замкнулась
           </div>
           <h2 className="font-display text-4xl font-bold tracking-wide text-order-goldLight sm:text-5xl">
-            Цикл #{newCycleNumber}
+            {headline}
           </h2>
           <p className="max-w-md text-sm text-order-silver">{subtitle}</p>
           <p className="font-mono text-xs text-order-gold/85">
