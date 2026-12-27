@@ -36,9 +36,13 @@ interface FoundryGlobal {
 
 const g = globalThis as unknown as FoundryGlobal;
 
-let appWindowInstance: { render: (opts?: Record<string, unknown>) => void } | null = null;
+interface FoundryAppInstance {
+  render: (opts?: Record<string, unknown>) => void;
+}
 
-function createFoundryWindow() {
+let appWindowInstance: FoundryAppInstance | null = null;
+
+function createFoundryWindow(): FoundryAppInstance {
   const BaseApp = g.foundry?.applications?.api?.ApplicationV2;
   if (!BaseApp) {
     throw new Error("Foundry ApplicationV2 API is unavailable.");
@@ -95,14 +99,12 @@ function createFoundryWindow() {
     }
   }
 
-  return new OrderTimeLoopApplication();
+  return new OrderTimeLoopApplication() as FoundryAppInstance;
 }
 
 export function openOrderLoopWindow(): void {
-  if (!appWindowInstance) {
-    appWindowInstance = createFoundryWindow();
-  }
-  appWindowInstance.render({ force: true });
+  const instance = appWindowInstance ?? (appWindowInstance = createFoundryWindow());
+  instance.render({ force: true });
 }
 
 if (g.Hooks) {

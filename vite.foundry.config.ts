@@ -13,7 +13,8 @@ export default defineConfig({
     lib: {
       entry: "src/foundry.tsx",
       formats: ["es"],
-      fileName: () => "foundry-module.js"
+      fileName: () => "foundry-module.js",
+      cssFileName: "foundry-module"
     },
     rollupOptions: {
       output: {
